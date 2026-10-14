@@ -34,7 +34,13 @@ basis. For Ragu's 93
 revdot claims per fuse step, a single-layer Lagrange fold costs an estimated
 465 multiplication constraints and 92 cross terms. The deployed two-layer
 $(7,19)$ scheme costs 1036 constraints and 930 cross terms. The Lagrange fold
-also removes one round of Fiat-Shamir challenges. All claims in this note are
+also removes one round of Fiat-Shamir challenges. Geometrically, revdot is a
+split-signature form whose coordinate basis is hyperbolic, and over the Pasta
+fields it is isometric to the dot product. The cost of a symmetric fold is the
+degree-2 Hilbert function of its weight variety, minus $k$. Castelnuovo's
+lemma then bounds it by $rk - \binom{r+1}{2}$ for an $r$-dimensional weight
+family, and shows that the optimal one-challenge folds are Lagrange folds up
+to reparametrisation. All claims in this note are
 backed by scripts in `scripts/`, whose outputs are in `scripts/out/`.
 
 ---
@@ -204,6 +210,10 @@ We carry it out for Ragu.
    (Proposition 5.5) and the lower bound for any number of challenges
    (Theorem 5.3, Lemma 5.4, Corollary 5.6), with executable checks and a cost
    model calibrated against the Ragu book.
+5. A geometric reading (Sections 2.4 and 6). Revdot is projection onto a
+   mirror image, a split form in a hyperbolic basis. Known Gram entries fold
+   for free. The cost of a symmetric fold is a Hilbert function, bounded by
+   Castelnuovo's lemma, whose equality case classifies the optimal folds.
 
 **Novelty disclaimer.** Lagrange-basis multi-folding is ProtoGalaxy's
 construction [EG23], and homogenisation is ProtoStar's [BC23]. What we add is
@@ -253,7 +263,7 @@ $$
 
 It is an ordinary NP relation, compiled into circuits over the Pasta cycle.
 Group operations are native on one curve and field operations on the other,
-so each half of $\mathsf{Acc.V}$ runs where it is native (Section 2.6).
+so each half of $\mathsf{Acc.V}$ runs where it is native (Section 2.7).
 
 ### 2.2 the circuit relation: Bootle16
 
@@ -351,7 +361,96 @@ Every circuit, every *stage* (a partial trace, checked by a *masking*
 polynomial in a claim $\mathrm{revdot}(\mathbf{r}, s_{\mathsf{mask}}) = 0$),
 and the accumulator itself are instances of $\mathcal{R}_{\mathsf{rdp}}$.
 
-### 2.4 from the identity to a NARK, and its three residues
+### 2.4 the geometry of revdot
+
+Recall the Euclidean picture. For $\mathbf{a}, \mathbf{b} \in \mathbb{R}^L$,
+$\langle \mathbf{a}, \mathbf{b} \rangle = \lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert \cos\theta$:
+the signed length of the projection of $\mathbf{a}$ on the line of
+$\mathbf{b}$, times $\lVert\mathbf{b}\rVert$. Its Gram matrix in the
+coordinate basis is the identity. Revdot has the same shape with one extra
+operation. Let $J$ be the reversal (exchange) matrix, $J_{ij} = 1$ if and only
+if $i + j = L-1$. Then
+
+$$
+\mathrm{revdot}(\mathbf{a}, \mathbf{b}) = \langle \mathbf{a}, J\mathbf{b} \rangle = \mathbf{a}^{\mathsf T} J \mathbf{b}.
+$$
+
+So revdot is a symmetric bilinear form with Gram matrix $J$. The matrix $J$ is
+symmetric, orthogonal and an involution ($J^{\mathsf T} = J^{-1} = J$). It
+is therefore an isometry of the Euclidean dot product: the reflection that
+fixes the *palindromic* vectors ($J\mathbf{a} = \mathbf{a}$, a space of
+dimension $\lceil L/2 \rceil$) and negates the *antipalindromic* ones
+($J\mathbf{a} = -\mathbf{a}$, dimension $\lfloor L/2 \rfloor$).
+
+**Projection on a mirror image.** Over $\mathbb{R}$,
+$\mathrm{revdot}(\mathbf{a}, \mathbf{b}) = \lVert\mathbf{a}\rVert\,\lVert\mathbf{b}\rVert \cos\angle(\mathbf{a}, J\mathbf{b})$.
+Revdot measures how far $\mathbf{a}$ projects on the *mirror image* of
+$\mathbf{b}$, and $\mathrm{revdot}(\mathbf{a}, \mathbf{a})$ measures how much
+$\mathbf{a}$ overlaps its own mirror image. Write
+$\mathbf{a}_\pm = (\mathbf{a} \pm J\mathbf{a})/2$ for the palindromic and
+antipalindromic parts. The two eigenspaces of the symmetric matrix $J$ are
+orthogonal, and $J\mathbf{b}_\pm = \pm\mathbf{b}_\pm$, so
+
+$$
+\mathrm{revdot}(\mathbf{a}, \mathbf{b}) = \langle \mathbf{a}_+, \mathbf{b}_+ \rangle - \langle \mathbf{a}_-, \mathbf{b}_- \rangle,
+\qquad
+\mathrm{revdot}(\mathbf{a}, \mathbf{a}) = \lVert\mathbf{a}_+\rVert^2 - \lVert\mathbf{a}_-\rVert^2.
+\tag{2.3}
+$$
+
+The quadratic form $Q(\mathbf{a}) = \mathrm{revdot}(\mathbf{a}, \mathbf{a})$
+is thus not a squared length. It has *split* (neutral) signature
+$(\lceil L/2 \rceil, \lfloor L/2 \rfloor)$, like Minkowski space but with as
+many negative directions as positive ones. It vanishes on a large null cone,
+for example on every vector supported on the first half of the coordinates.
+
+**Correlation versus convolution.** The dot product is the cross-correlation
+of $\mathbf{a}$ and $\mathbf{b}$ at lag $0$. Revdot is their *convolution* at
+index $L-1$, which is the middle coefficient of the polynomial product (the
+Fact of Section 2.3). Reversal turns correlation into convolution, and
+polynomial multiplication is convolution. This is why a univariate PCS can
+isolate revdot but not the dot product.
+
+**A hyperbolic basis.** In coordinates,
+$\mathrm{revdot}(\mathbf{e}_i, \mathbf{e}_j) = 1$ if $i + j = L-1$ and $0$
+otherwise. Each pair $\{\mathbf{e}_i, \mathbf{e}_{L-1-i}\}$ spans a
+*hyperbolic plane*: two isotropic lines paired with each other. The space is
+the orthogonal sum of $\lfloor L/2 \rfloor$ hyperbolic planes, plus the
+line of the middle coordinate when $L$ is odd. The first $\lfloor L/2 \rfloor$
+coordinates span a totally isotropic subspace of the largest possible
+dimension, the *Witt index* [Lam05]. Ragu's structured vector
+$\mathbf{r} = \mathbf{c} \,\|\, \hat{\mathbf{a}} \,\|\, \mathbf{b} \,\|\, \hat{\mathbf{d}}$
+uses exactly this structure. Revdot pairs block $1$ with block $4$ and block
+$2$ with block $3$, each block is totally isotropic, and position by position
+it pairs $c_i$ with $d_i$ and $a_i$ with $b_i$. So
+$\mathbb{F}^{4n}$ is the orthogonal sum of two hyperbolic spaces,
+$(\mathbf{c} \oplus \mathbf{d}) \perp (\mathbf{a} \oplus \mathbf{b})$, and
+$Q(\mathbf{r}) = 2\langle\mathbf{a},\mathbf{b}\rangle + 2\langle\mathbf{c},\mathbf{d}\rangle$.
+*The gate products of the circuit are the hyperbolic pairing between two
+Lagrangian blocks of the trace.*
+
+**Adjoints.** The adjoint of a matrix $M$ for revdot is
+$M^\dagger = J M^{\mathsf T} J$, so that
+$\mathrm{revdot}(M\mathbf{a}, \mathbf{b}) = \mathrm{revdot}(\mathbf{a}, M^\dagger\mathbf{b})$.
+For the dilation $D_z = \mathrm{diag}(1, z, \dots, z^{L-1})$, which is
+$r(X) \mapsto r(zX)$ in (2.1), one gets $D_z^\dagger = z^{L-1} D_{1/z}$. The
+isometries of revdot are the $M$ with $M^{\mathsf T} J M = J$.
+
+**Over a finite field.** The pictures above use the order of $\mathbb{R}$:
+lengths, angles and the Cauchy-Schwarz inequality need positivity, and
+$\mathbb{F}_p$ has no order. What survives is the algebra: a nondegenerate
+symmetric bilinear form, with its isotropic vectors, orthogonal sums and
+isometries. Over the Pasta fields, revdot is even *isometric to the dot
+product*. Both Pasta primes are $1 \bmod 4$, so $i = \sqrt{-1}$ exists, and
+the symmetric matrix $T = \tfrac{1}{2}\big((1+i)I + (1-i)J\big)$ satisfies
+$T^2 = J$ (use $(I+J)(I-J) = 0$). Hence
+$\mathrm{revdot}(\mathbf{a}, \mathbf{b}) = \langle T\mathbf{a}, T\mathbf{b} \rangle$.
+Over $\mathbb{R}$ no such $T$ exists, because the signatures differ. Over
+$\mathbb{F}_p$ the dot product is no more Euclidean than revdot: $(1, i)$ is a
+nonzero vector with $\langle (1,i), (1,i) \rangle = 0$. `scripts/geometry.py`
+(items 1-5) checks every identity of this subsection.
+
+### 2.5 from the identity to a NARK, and its three residues
 
 The NARK (book, `protocol/core/nark.md`) commits to $r$, receives $(y, z)$,
 commits to $s(X,y)$ and to $b$, and then needs three things it cannot check in
@@ -370,7 +469,7 @@ folded. Only at points of the tree where succinctness is needed (the
 *compression* of `protocol/recursion/compression.md`) does the prover split
 $a \cdot b = X^{D-1}p(1/X) + X^D q(X)$ and open.
 
-### 2.5 the theory behind deferral
+### 2.6 the theory behind deferral
 
 This is Halo's *nested amortisation* [BGH19], formalised as accumulation by
 Bunz, Chiesa, Mishra and Spooner [BCMS20], and as *split* accumulation
@@ -388,7 +487,7 @@ committing to intermediate restrictions $m(w, x_i, Y)$ and $m(w, X, y)$. This
 turns "$S$ is the right circuit" into a chain of evaluation claims, which
 land in $\mathcal{R}_{\mathsf{pcs}}$ (book, `accumulation/wiring.md`).
 
-### 2.6 the cycle
+### 2.7 the cycle
 
 Folding commitments needs group arithmetic. Folding scalars needs field
 arithmetic in the scalar field. On the Pasta cycle,
@@ -1015,7 +1114,228 @@ exactly. The model of Section 5.6 is therefore exact for both schemes; its
 465 for $k = 93$ included the 2 per-layer precomputation gates, which the
 Lagrange verifier does not need.
 
-## 6. further directions
+---
+
+## 6. inner-product geometry and the fold
+
+Section 2.4 described revdot geometrically. This section asks which
+inner-product-space arguments can lower the cost of a fold. Over
+$\mathbb{R}$, such arguments rest on positivity: Cauchy-Schwarz, projection
+onto the nearest point of a subspace, norms that bound errors. None of these
+exists over $\mathbb{F}_p$. Two kinds of geometry remain. The first is the
+geometry of quadratic spaces (orthogonality, isotropy, isometries), together
+with the projective geometry of the weight space. The second is the Hamming
+metric of coding theory. The results, in order:
+
+- the fold sees the claims only through their Gram matrix, and Gram entries
+  known in advance cost nothing (6.1);
+- the cost of a symmetric fold is the degree-2 Hilbert function of a
+  projective variety attached to the weights. Classical projective geometry
+  then bounds it in terms of the dimension of that variety and classifies the
+  optimal folds (6.2);
+- isometries leave the cost unchanged (6.3), and the Hamming metric needs a
+  code-based commitment (6.4).
+
+None of these beats $k-1$ for Ragu's current claims. Section 6.2 sharpens
+Corollary 5.6 and settles the equality case of Lemma 5.4, which the first
+draft left open.
+
+### 6.1 cross terms are Gram entries, and known entries are free
+
+The fold sees the claims only through their Gram matrix
+$E_{ij} = \mathrm{revdot}(\mathbf{a}_i, \mathbf{b}_j)$, via
+$G = \sum_{i,j} \lambda_i\eta_j E_{ij}$ (5.1). The diagonal holds the claims,
+and the off-diagonal entries are the cross terms. An entry that the verifier
+already knows does not need to be sent.
+
+> **Proposition 6.1 (known Gram entries are free).** In the model (M1)-(M4),
+> let $\mathcal{K}$ be a set of off-diagonal positions whose entries $E_{ij}$
+> the verifier can compute from public data, and let
+> $O_{\mathcal{U}} = \mathrm{span}\{\lambda_i\eta_j : i \neq j,\ (i,j) \notin \mathcal{K}\}$.
+> If the $\Lambda_i = \lambda_i\eta_i$ are linearly independent modulo
+> $O_{\mathcal{U}}$, then sending the $O_{\mathcal{U}}$-component of $G$
+> ($\dim O_{\mathcal{U}}$ field elements) and setting
+> $c^\ast = \sum_i \Lambda_i c_i + \sum_{(i,j) \in \mathcal{K}} \lambda_i\eta_j E_{ij} + o$
+> gives a complete fold with soundness error at most $\deg G / |\mathcal{C}|$.
+
+*Proof.* This is Theorem 5.3(3) applied to
+$G - \sum_{\mathcal{K}} \lambda_i\eta_j E_{ij}$. That polynomial lies in
+$\mathrm{span}(\Lambda) + O_{\mathcal{U}}$, and its decomposition is unique by
+independence. $\square$
+
+Theorem 5.3(1)-(2) carries over to this setting whenever the unknown entries
+can take arbitrary values, so $\dim O_{\mathcal{U}}$ is then also a lower
+bound. Two geometric situations produce known entries.
+
+- **Orthogonality.** If the support of $\mathbf{a}_i$ does not meet the
+  mirror image $J(\mathrm{supp}\,\mathbf{b}_j)$, then $E_{ij} = 0$. In the
+  extreme case, claims placed in pairwise orthogonal blocks (mirrored pairs
+  of coordinate blocks, that is, sums of hyperbolic planes) have a diagonal
+  Gram matrix. They fold with no cross term at all:
+  $c^\ast = \sum_i \lambda_i\eta_i c_i$. Revdot is additive on an orthogonal
+  sum. The price is a vector length of at least the sum of the supports, and
+  a fresh commitment for every repositioned vector, because Pedersen
+  commitments with fixed generators are not homomorphic under coordinate
+  shifts. Orthogonal placement therefore trades cross terms for commitment
+  size.
+- **Shared vectors.** For a fixed $\mathbf{a}$, the map
+  $\mathbf{b} \mapsto \mathrm{revdot}(\mathbf{a}, \mathbf{b})$ is a linear
+  functional, so claims sharing a vector form a linear relation and fold for
+  free (Consequence 1 of Section 3.3). Ragu already does this for bonding
+  claims: `fold_bonding_groups` (`crates/ragu_pcd/src/internal/claims.rs`)
+  Horner-folds, with $z$, the traces paired with the same mask $s_y$ across
+  proofs, "because the revdot identity for bonding polynomials is linear in
+  the trace". In general, let $\Gamma$ be the bipartite graph whose vertices
+  are the distinct left and right vectors and whose edges are the claims.
+  Claims at a common vertex merge into one by a random linear combination.
+  Merging along a vertex cover $C$ leaves $|C|$ claims, and by Konig's
+  theorem the smallest vertex cover has the size $\nu(\Gamma)$ of a maximum
+  matching [Sch03]. The Lagrange fold then sends $\nu(\Gamma) - 1$ cross
+  terms instead of $k - 1$.
+
+*For Ragu today this gives nothing more.* Reading `build` in
+`internal/native/claims.rs`: after the built-in bonding merge, the 93 claims
+have pairwise distinct left vectors (sums of distinct rx polynomials) and
+pairwise distinct right vectors. A circuit claim has
+$\mathbf{b} = D_z\mathbf{a} + s_y + t$, which is distinct whenever
+$\mathbf{a}$ is, and a bonding claim has $\mathbf{b} = s_y$ for a distinct
+circuit. So $\Gamma$ is a perfect matching and $\nu(\Gamma) = 93$. This agrees
+with the low-rank count in Section 7, item 2. The proposition matters for
+future claim layouts: any pair of claims that can be made orthogonal, or made
+to share a vector, removes a cross term at no soundness cost.
+`scripts/geometry.py` (item 6) checks both mechanisms.
+
+### 6.2 the weight variety, and Castelnuovo's lemma
+
+Take symmetric weights $\lambda_i = \eta_i$, as in the Lagrange fold, and
+consider the weight map
+$w : \boldsymbol\chi \mapsto (\lambda_0(\boldsymbol\chi) : \dots : \lambda_{k-1}(\boldsymbol\chi))$.
+Let $X \subseteq \mathbb{P}^{k-1}$ be the Zariski closure of its image over
+the algebraic closure $\bar{\mathbb{F}}$, and $r = \dim X \le t$. Then:
+
+- $X$ is irreducible, since it is the closure of the image of an irreducible
+  variety;
+- $X$ is *nondegenerate* (contained in no hyperplane) if and only if the
+  $\lambda_i$ are linearly independent, which is (M2);
+- a quadratic form $q$ satisfies $q(\lambda(\boldsymbol\chi)) \equiv 0$ if
+  and only if $q$ vanishes on $X$. Therefore
+  $U = V \cdot V \cong \bar{\mathbb{F}}[X]_2$, the degree-2 part of the
+  homogeneous coordinate ring, and
+  $\dim U = h_X(2) = \binom{k+1}{2} - a_2(X)$, where $a_2(X)$ is the number of
+  linearly independent quadrics containing $X$. Dimensions of spans do not
+  change under field extension, so this holds over $\mathbb{F}$.
+
+With Theorem 5.3, *the cost of a sound symmetric fold is
+$h_X(2) - k$: the Hilbert function of the weight variety in degree 2, minus
+the number of claims.* Lowering the cost means finding a variety that lies on
+many quadrics. That question has a classical answer.
+
+> **Theorem 6.2 (Castelnuovo; Harris).** Let $X \subseteq \mathbb{P}^{N}$ be
+> a nondegenerate irreducible projective variety of codimension $c \ge 2$ over
+> an algebraically closed field. Then $a_2(X) \le \binom{c+1}{2}$, with
+> equality if and only if $\deg X = c + 1$, the minimal possible degree. For
+> a curve ($N \ge 3$), equality holds if and only if $X$ is a rational normal
+> curve.
+
+This is quoted from Park [Par11, Theorems 1.1 and 1.2], who attributes the
+two parts to Castelnuovo and to Harris, citing L'vovsky's survey. Park states
+his setting over an algebraically closed field of arbitrary characteristic.
+We have not checked the original references for characteristic hypotheses.
+Our computational checks below include characteristic 2.
+
+> **Corollary 6.3 (the cost grows with the dimension of the weight
+> variety).** A sound symmetric fold whose weight variety has dimension $r$
+> (with $k - 1 - r \ge 2$) sends at least
+> $$\binom{k+1}{2} - \binom{k-r}{2} - k \;=\; r\,k - \binom{r+1}{2}$$
+> field elements. Equality holds if and only if $X$ is a variety of minimal
+> degree. For $r = 1$ this is $k-1$, recovering Corollary 5.6 for symmetric
+> weights.
+
+*Proof.* Theorem 5.3 and the identity $\dim U = h_X(2)$ give a cost of
+$\binom{k+1}{2} - a_2(X) - k$. Apply Theorem 6.2 with $N = k-1$ and
+$c = k - 1 - r$, and simplify. $\square$
+
+So extra challenges are worse than useless unless the weights collapse back
+to a curve. A genuinely two-dimensional family pays at least $2k-3$. The
+minimum is attained by rational normal scrolls (for example the weights
+$\{x^a\}_{a<k-h} \cup \{y\,x^b\}_{b<h}$) and by the Veronese surface
+($k = 6$, weights $1, x, y, x^2, xy, y^2$). The symmetric two-challenge
+weights $\mu^i\nu^{i^2}$ of Section 5.2 give a surface far from minimal
+degree, and pay $k(k-1)/2$. The varieties of minimal degree are classified
+(quadric hypersurfaces, the Veronese surface in $\mathbb{P}^5$, rational
+normal scrolls, and cones over them; see [EH87]). Corollary 6.3 therefore
+lists every optimal symmetric fold of each dimension.
+
+The curve case answers the equality question of Lemma 5.4 for univariate
+weights.
+
+> **Corollary 6.4 (optimal one-challenge folds are Lagrange folds up to
+> reparametrisation).** Let $V \subseteq \bar{\mathbb{F}}[x]$ have dimension
+> $k \ge 2$. Then $\dim(V \cdot V) = 2k-1$ if and only if
+> $V = g \cdot \mathrm{span}\{s^i t^{k-1-i} : 0 \le i < k\}$ for some
+> polynomials $g, s, t$ with $s, t$ linearly independent.
+
+*Proof.* If $V$ has this form, $V \cdot V = g^2\,\mathrm{span}\{s^i t^{2k-2-i}\}$,
+which has dimension $2k-1$. Conversely, let $\dim(V \cdot V) = 2k-1$. For
+$k = 2$, take $g = 1$ and $(s, t)$ a basis of $V$. For $k = 3$, $X$ is a
+plane curve with $a_2(X) = 1$, so it is a conic. For $k \ge 4$,
+Theorem 6.2 makes $X$ a rational normal curve. In both cases $X$ is the image
+of the $(k-1)$-uple embedding $\nu$ of $\mathbb{P}^1$, up to a linear change
+of coordinates, and the map $\mathbb{P}^1 \to X$ induced by $V$ factors as
+$\nu \circ (S : T)$ for binary forms $S, T$. Dehomogenising, and absorbing the
+common factor of the coordinates into $g$, gives the stated form. $\square$
+
+Lagrange weights are the case $s = x$, $t = 1$, $g = 1$, but the corollary
+shows that the optimal *spaces* are more general than the first draft
+expected (Section 7, item 5 guessed $f \cdot \mathbb{F}[x]_{<k}$). For
+instance $\mathrm{span}\{1, x^2, x^4\}$ is optimal. The remaining freedom
+(the points of $\mathbb{P}^1$ used as the evaluation domain, possibly
+$\infty$, the map $(s : t)$, and the factor $g$) is exactly what can be
+tuned to lower the in-circuit cost of computing the weights. Theorem 5.3 then
+says which bases of such a $V$ are sound. `scripts/geometry.py` verifies
+Corollary 6.3 on these families for $k \in \{4, 7, 19\}$ (item 7), and
+Corollary 6.4 exhaustively over every $k$-dimensional subspace of
+$\mathbb{F}_p[x]_{\le D}$ for $(p, k, D) \in \{(5,3,4), (7,3,4), (3,4,5), (2,3,5)\}$
+(item 8). Over these fields, the subspaces with $\dim(V\cdot V) = 2k-1$
+(56, 106, 13 and 27 of them) are exactly the spaces
+$g\,\mathrm{span}\{s^it^{k-1-i}\}$ with $g, s, t$ defined over
+$\mathbb{F}_p$.
+
+The asymmetric case $V \neq W$ (as in Ragu's deployed weights) corresponds to
+a variety in $\mathbb{P}^{k-1} \times \mathbb{P}^{k-1}$ and to the
+bihomogeneous Hilbert function in bidegree $(1,1)$. Lemma 5.4 still bounds
+it by $2k-1$. We have not attempted a classification there.
+
+### 6.3 isometries do not remove cross terms
+
+If $M$ is invertible, replacing every $\mathbf{a}_i$ by $M\mathbf{a}_i$ and
+every $\mathbf{b}_j$ by $(M^\dagger)^{-1}\mathbf{b}_j$ leaves every Gram
+entry unchanged. For an isometry ($M^\dagger = M^{-1}$) the same $M$ acts on
+both sides. Since the cost depends only on the Gram matrix (Theorem 5.3,
+Proposition 6.1), no change of coordinates changes it. This includes the
+matrix $T$ that turns revdot into the dot product. Coordinates change who
+computes what, not how much the fold sends. Ragu uses adjoints for that
+purpose: the dilation $r(zX)$ can be moved to the other side as
+$D_z^\dagger = z^{L-1}D_{1/z}$.
+
+### 6.4 the one distance that applies: Hamming
+
+The Hamming distance is the metric that interacts with linear algebra over
+$\mathbb{F}_p$. Hash-based accumulation uses it. Arc [BMNW24] accumulates
+proximity claims to a Reed-Solomon code, and the soundness of its random
+linear combinations rests on *proximity gaps* [BCIKS20]: if one word is far
+from the code, a random linear combination stays far from it with high
+probability. This is the metric counterpart of the Schwartz-Zippel step in
+Propositions 5.2 and 6.1, and it allows claims to be relaxed up to a
+distance. Ragu's Pedersen commitments bind exactly and carry no notion of
+proximity. Using this machinery would mean replacing the commitment scheme,
+and losing the homomorphism that the spot check of Section 4 relies on. We
+note it as the one place where a distance would enter, and leave it outside
+the scope of this note.
+
+---
+
+## 7. further directions
 
 1. **Evaluation claims as a fibration (our framing).** $\mathcal{R}_{\mathsf{pcs}}$
    is a family of *linear* relations indexed by the point $x$: for fixed $x$,
@@ -1026,7 +1346,7 @@ Lagrange verifier does not need.
    $x \mapsto \{\text{linear claim at } x\}$, with the quotient as cartesian
    lift. Registry consistency is the same pattern in three variables. A
    question worth asking: do the 10 registry evaluation claims per fuse step
-   (Section 2.5) admit a Lagrange-style single transport?
+   (Section 2.6) admit a Lagrange-style single transport?
 2. **Low-rank claim families (negative result).** Many claims share stage
    polynomials ($a = \sum$ of stages), so the matrix $(e_{ij})$ factors
    through the Gram matrix of a basis. Counting distinct native rx components
@@ -1044,14 +1364,15 @@ Lagrange verifier does not need.
    that is nonlinear in the prover message. Whether any of these helps for a
    bilinear relation is open.
 5. **Equality cases of Lemma 5.4.** In $\mathbb{Z}$, equality in
-   Cauchy-Davenport forces arithmetic progressions. The analogous structure
-   theorem for subspaces of $\mathbb{F}[x]$ with $\dim(V\cdot W) = 2k-1$
-   (we expect $V = W = f \cdot \mathbb{F}[x]_{<k}$ up to a unit, but have not
-   checked the literature) would classify all optimal weight spaces.
+   Cauchy-Davenport forces arithmetic progressions. For $V = W$ this is now
+   settled by Corollary 6.4 (Section 6.2): the optimal spaces are
+   $g\,\mathrm{span}\{s^it^{k-1-i}\}$, which is more general than the
+   $f \cdot \mathbb{F}[x]_{<k}$ guessed in the first draft. The case
+   $V \neq W$ remains open.
 
 ---
 
-## 7. auditing the abstraction against the code
+## 8. auditing the abstraction against the code
 
 The signature: a carrier $\mathcal{R}_{\mathsf{rdp}}$, a $k$-ary operation
 $\mathsf{fold}_k$, and the unit $\iota$ (a claim is its own one-element
@@ -1073,20 +1394,23 @@ Ragu's suite as a guard on any future change of weights.
 
 ---
 
-## 8. limitations
+## 9. limitations
 
 - Constraint counts are a model calibrated on one book figure, not
   measurements. Real costs include stage wiring, the transcript, and padding
   to circuit boundaries.
 - The lower bound (Theorem 5.3, Corollary 5.6) holds within the model
   (M1)-(M5): one prover message, polynomial weights, $c^\ast$ affine in the
-  message. Section 6 lists what lies outside it.
+  message. Section 7 lists what lies outside it.
 - [EG23] could not be read in full from this environment (the ePrint PDF is
   behind a browser challenge). Its protocol shape was cross-checked against
   secondary notes. Our Propositions 5.2 and 5.5 are proved here
   independently of it, so this affects attribution only.
 - The categorical statements in Section 3.1 are our framing of [KP23]'s
   composition theorems, not results from that paper.
+- Theorem 6.2 is quoted from [Par11], not re-proved. Our use of it in
+  positive characteristic relies on Park's stated setting and on the
+  exhaustive checks in `geometry.py`, not on the original proofs.
 - We did not verify the explicit exponent $\beta$ of Kelley-Meka or later
   improvements; only $\beta > 0$ is used.
 
@@ -1101,6 +1425,8 @@ Ragu's suite as a guard on any future change of weights.
 - [AFK22] T. Attema, S. Fehr, M. Klooss. *Fiat-Shamir Transformation of
   Multi-Round Interactive Proofs.* TCC 2022, ePrint 2021/1377; extended in
   J. Cryptology 36(4), 2023.
+- [BCIKS20] E. Ben-Sasson, D. Carmon, Y. Ishai, S. Kopparty, S. Saraf.
+  *Proximity Gaps for Reed-Solomon Codes.* FOCS 2020, ePrint 2020/654.
 - [BCCGP16] J. Bootle, A. Cerulli, P. Chaidos, J. Groth, C. Petit.
   *Efficient Zero-Knowledge Arguments for Arithmetic Circuits in the Discrete
   Log Setting.* EUROCRYPT 2016, ePrint 2016/263.
@@ -1111,6 +1437,8 @@ Ragu's suite as a guard on any future change of weights.
   from Accumulation Schemes.* TCC 2020, ePrint 2020/499.
 - [Beh46] F. A. Behrend. *On sets of integers which contain no three terms in
   arithmetical progression.* PNAS 32 (1946), 331-332.
+- [BMNW24] B. Bunz, P. Mishra, W. Nguyen, W. Wang. *Arc: Accumulation for
+  Reed-Solomon Codes.* CRYPTO 2025, ePrint 2024/1731.
 - [BGH19] S. Bowe, J. Grigg, D. Hopwood. *Recursive Proof Composition without
   a Trusted Setup (Halo).* ePrint 2019/1021.
 - [BGLS03] D. Boneh, C. Gentry, B. Lynn, H. Shacham. *Aggregate and Verifiably
@@ -1124,6 +1452,8 @@ Ragu's suite as a guard on any future change of weights.
   of multiple instances.* ePrint 2023/1106. Protocol steps cross-checked
   against A. Cube's notes, <https://arnaucube.com/blog/protogalaxy.html>
   (the ePrint PDF was not retrievable from this environment).
+- [EH87] D. Eisenbud, J. Harris. *On varieties of minimal degree (a
+  centennial account).* Proc. Sympos. Pure Math. 46, AMS, 1987.
 - [KM23] Z. Kelley, R. Meka. *Strong Bounds for 3-Progressions.*
   arXiv:2302.05537.
 - [KP23] A. Kothapalli, B. Parno. *Algebraic Reductions of Knowledge.*
@@ -1131,6 +1461,12 @@ Ragu's suite as a guard on any future change of weights.
 - [KST22] A. Kothapalli, S. Setty, I. Tzialla. *Nova: Recursive
   Zero-Knowledge Arguments from Folding Schemes.* CRYPTO 2022, ePrint
   2021/370.
+- [Lam05] T. Y. Lam. *Introduction to Quadratic Forms over Fields.* GSM 67,
+  AMS, 2005.
+- [Par11] E. Park. *On hypersurfaces containing projective varieties.*
+  arXiv:1104.5599, 2011.
+- [Sch03] A. Schrijver. *Combinatorial Optimization: Polyhedra and
+  Efficiency.* Springer, 2003.
 - [Wat79] W. C. Waterhouse. *Introduction to Affine Group Schemes.* GTM 66,
   Springer, 1979.
 - [Wil24] D. Willems. *Behind Nova: cross-terms computation for high degree
@@ -1141,8 +1477,8 @@ Ragu's suite as a guard on any future change of weights.
 
 ## appendix A. reproduction
 
-See `scripts/README.md`. Every number in Sections 4 and 5 comes from one of:
+See `scripts/README.md`. Every number in Sections 2.4, 4, 5 and 6 comes from one of:
 `fold_check.py` (Proposition 5.1 and the attack), `ap3_search.c` (the table
 in 5.2), `lagrange_fold.py` (Propositions 5.2 and 5.5, including the
 extractor), `weight_spaces.py` (Theorem 5.3 and the table in 5.4),
-`layer_cost.py` (the table in 5.6). Outputs are committed under `scripts/out/`.
+`layer_cost.py` (the table in 5.6). `geometry.py` checks Sections 2.4 and 6. Outputs are committed under `scripts/out/`.

@@ -1,0 +1,28 @@
+1. hyperbolic basis, L = 1..9: True
+2. revdot(a,a) = |a+|^2 - |a-|^2; signature (p, q) for L=8, 9: (4, 4) (5, 4)
+3. Pallas: T^2 = J, T symmetric, revdot(a,b) = <Ta,Tb>: True
+4. adjoint of D_z is z^(L-1) D_(1/z): True
+5. revdot(r, r) = 2<a,b> + 2<c,d> for r = c|rev a|b|rev d: True
+6. orthogonal claims fold with 0 cross terms; shared vectors merge: True
+
+7. weight varieties: dim(V.V) vs bound C(k+1,2) - C(k-r,2)
+   family                                           k  r  dimVV  bound dimVV-k
+   rational normal curve (Lagrange, any basis)      4  1      7      7       3
+   symmetric two-challenge mu^i nu^(i^2)            4  2     10      9       6
+   rational normal scroll S(k-h-1, h-1)             4  2      9      9       5
+   random bivariate weights, degree <= 2            4  2     10      9       6
+   rational normal curve (Lagrange, any basis)      7  1     13     13       6
+   symmetric two-challenge mu^i nu^(i^2)            7  2     28     18      21
+   rational normal scroll S(k-h-1, h-1)             7  2     18     18      11
+   random bivariate weights, degree <= 3            7  2     28     18      21
+   rational normal curve (Lagrange, any basis)     19  1     37     37      18
+   symmetric two-challenge mu^i nu^(i^2)           19  2    190     54     171
+   rational normal scroll S(k-h-1, h-1)            19  2     54     54      35
+   random bivariate weights, degree <= 5           19  2     66     54      47
+
+8. equality in Lemma 5.4, exhaustive (V in F_p[x]_{<=D}, dim k)
+   p  k  D  subspaces  dim(V.V)=2k-1  g*span{s^i t^(k-1-i)}  optimal-but-not-of-that-form
+   5  3  4      20306             56                     56  0
+   7  3  4     140050            106                    106  0
+   3  4  5      11011             13                     13  0
+   2  3  5       1395             27                     27  0

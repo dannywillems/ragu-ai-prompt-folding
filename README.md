@@ -53,6 +53,19 @@ a specialised accumulation scheme for the SNARK Ragu describes?
   modulo O, a property of the BASIS: rho^i and L_i(rho) span the same space,
   only Lagrange is sound. So k - 1 is optimal (Theorem 5.3, Corollary 5.6).
 - The Lagrange revdot fold is (2k-1)-special sound; extractor implemented.
+- Geometry (paper 2.4, 6): revdot(a,b) = <a, Jb> is projection on the mirror
+  image; over R it is |a+|^2 - |a-|^2 (split signature), the coordinate basis
+  is hyperbolic, and Ragu's r = c|rev a|b|rev d is two hyperbolic pairings of
+  Lagrangian blocks. Over Pasta, T = ((1+i)I + (1-i)J)/2 gives T^2 = J, so
+  revdot is the dot product in other coordinates.
+- Known Gram entries are free (orthogonal claims, shared vectors; Konig gives
+  nu(Gamma) - 1 cross terms). Ragu already merges bonding claims this way;
+  the remaining 93 claims form a perfect matching, so no further gain.
+- Cost of a symmetric fold = h_X(2) - k for the weight variety X. Castelnuovo:
+  >= rk - C(r+1,2) for dim X = r, equality iff minimal degree. Optimal
+  one-challenge spaces are exactly g*span{s^i t^(k-1-i)} (checked
+  exhaustively over F_5, F_7, F_3, F_2). Hamming-metric tricks (proximity
+  gaps, Arc) need code-based commitments.
 
 ## Log
 
@@ -85,9 +98,17 @@ a specialised accumulation scheme for the SNARK Ragu describes?
 
 - Wire the prototype into fuse: merge `inner_collapse`/`outer_collapse`,
   drop the `outer_error` stage, update `compress/revdot`.
-- Classify equality in Lemma 5.4 (optimal weight spaces).
+- Classify equality in Lemma 5.4 for V != W (V = W is Corollary 6.4).
+- Use the reparametrisation freedom of Corollary 6.4 (domain points, the map
+  (s:t), the factor g) to lower the 5k-2 in-circuit gates.
 - Check whether the registry's evaluation claims admit one Lagrange-style
-  transport (paper, Section 6.1).
+  transport (paper, Section 7, item 1).
+
+- 2026-10-14: inner-product geometry pass. Paper Section 2.4 (geometry of
+  revdot) and Section 6 (Gram entries, weight varieties and Castelnuovo,
+  isometries, Hamming); `scripts/geometry.py`. Sources checked: Park,
+  arXiv:1104.5599 (Theorems 1.1-1.2, quoting Castelnuovo and Harris); Arc,
+  ePrint 2024/1731.
 
 - 2026-10-12: moved the whole idea out of a private notes repository and
   out of the Ragu working tree into this repository (`ragu-ai-prompt-folding`).
